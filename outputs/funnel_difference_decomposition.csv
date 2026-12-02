@@ -1,0 +1,4 @@
+split,overall_difference,visit_rate_component,conditional_rate_component,interpretation
+train,0.001153266208612387,0.0006051219976762903,0.0005481442109360968,descriptive accounting; NOT causal attribution
+validation,0.0012390255997096252,0.0005078078969844314,0.0007312177027251937,descriptive accounting; NOT causal attribution
+test,0.0010093422237885444,0.000623965857380585,0.0003853763664079591,descriptive accounting; NOT causal attribution

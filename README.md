@@ -57,7 +57,24 @@ python scripts/08_business_report.py
 
 SQL检查使用极小技术夹具验证多订单、多退款、多成本、零订单用户及观察窗口，不作为任何业务实验结果。**闭环是历史分析→离线策略→经营门槛→线上执行方案；真实部署与线上经营反馈仍待执行。**
 
-## 数据与处理说明
+## 转化路径与统计漏斗
+
+新增真实记录漏斗：**全部入组记录 → 有访问 → 有转化**，输出各阶段人数、阶段发生率和未进入下一阶段的记录数。三份数据均满足“转化记录属于访问记录”的集合关系。存在未曝光也转化的记录，因此曝光不作为必经阶段。
+
+没有时间戳，属于非时序的统计漏斗，不是浏览—加购—支付漏斗。访问后转化率涉及干预后筛选，仅作描述，不能据此判断独立因果效果。总转化差异的二因子拆解只是算术诊断，不是因果归因。
+
+```bash
+python scripts/09_funnel_analysis.py
+```
+
+- [统计漏斗报告](outputs/funnel_report.html)
+- [各阶段指标](outputs/funnel_metrics.csv)
+- [差异拆解](outputs/funnel_difference_decomposition.csv)
+- [漏斗SQL](sql/12_reach_funnel.sql)
+
+![漏斗发生率](outputs/funnel_rates.png)
+
+## 数据来源与划分
 
 - 来源：[Criteo 官方数据集](https://huggingface.co/datasets/criteo/criteo-uplift)，文件 `criteo-research-uplift-v2.1.csv.gz`。
 - 全量 13,979,592 行，按固定种子在全文件逐行做 20% 伯努利抽样，保留 2,798,345 行。
