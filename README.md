@@ -1,8 +1,8 @@
 # 广告投放增量评估与 A/B 实验分析
 
-基于 Criteo 公开广告实验数据，用 **SQL + Python** 比较随机投放、购买倾向排序和增量排序，并通过独立测试集评估策略。另附可运行的 **A/B 实验模拟**，演示样本量规划、随机分流、SRM 检查与 ITT 效果分析。
+基于 Criteo 公开广告实验数据，用 **SQL + Python** 比较随机投放、购买倾向排序和增量排序，并通过独立测试集评估策略。使用原始广告分组完成 **真实历史 A/B 实验回溯分析**，建立从广告增量评估到人群策略选择的完整证据链。
 
-> **项目性质：公开数据独立分析项目。**离线策略结果不是线上经营成果；A/B 模块使用明确标注的合成数据，不是实际执行的广告实验，也不证明增量策略优于购买倾向策略。
+> **项目性质：公开数据独立分析项目。**离线策略结果不是线上经营成果；A/B模块使用真实公开实验记录，属于回溯分析；没有自行执行线上实验，也没有将离线策略比较冒充策略间的随机实验。
 
 ## 业务问题
 
@@ -43,19 +43,27 @@
 5. **推断**：选中人群的组间差异乘覆盖率；配对聚类影响函数估计策略差异区间，随机基线使用其期望表现。
 6. **经济分析**：成本与单次转化贡献毛利的假设情景、盈亏平衡成本；不宣称真实 ROI。
 
-## A/B 实验模块（模拟）
+## 真实历史 A/B 实验回溯分析
 
-运行 `scripts/06_ab_experiment.py` 可独立完成全流程，无需 Criteo 原始数据：
+### 必要性：先回答是否有增量，再回答投给谁
 
-- A/B 以用户为单位按1:1伯努利随机分流；固定随机种子。
-- 假设 A 转化率0.3%、B为0.33%，MDE为相对10%；双侧α=0.05、功效80%，计算固定样本量。
-- 构造合成转化结果，SQL 汇总所有随机入组用户（ITT），检查唯一用户和分流比例异常（SRM）。
-- 计算绝对/相对提升、双侧比例检验及95%区间；不因中途显著而提前停止。
-- 生成 `ab_simulation_protocol.json`、`ab_simulation_group_metrics.csv`、`ab_simulation_result.csv`。
+高购买概率可能来自自然转化。若仅预测购买而不使用广告对照组，就无法区分“本来会买”与“投放后额外转化”。因此先用原广告分组评估总体差异，再评估固定人群策略：
 
-**模拟中的正向效果是输入假设，不是模型发现。**该模块用于演示实验操作与统计分析。真实线上实验应对购买倾向和增量策略随机分流、控制覆盖率/预算/创意/频控，使用真实策略级基准重新算样本量，并等待完整转化窗口。SRM未显著不等于排除所有数据质量问题。
+1. **历史A/B分析**：A=`treatment=0`（阻止定向投放），B=`treatment=1`（允许投放），保留原分组，包括B组未实际曝光者。
+2. **指标**：主指标conversion，次指标visit；分母是各组全部记录，遵循按分配分析的ITT原则。发布样本经过处理，不能恢复原始业务ITT效应。
+3. **统计**：SQL汇总真实记录；报告绝对差、相对业务解释、按特征组聚类的95%区间和描述性p值。
+4. **策略衔接**：用同一处理/对照结构比较随机、购买倾向、增量排序的离线表现。现有数据没有随机分配这三种策略，不能称为三组线上A/B实验。
 
-本次固定种子运行共1,095,380名模拟用户，SRM p值为0.1386；观测差异为0.00783个百分点，95%区间为[−0.01320, 0.02887]个百分点，双侧p值为0.4654，未达到显著性。功效80%并不保证每次模拟显著；保留该结果，不更换随机种子追求显著。
+运行 `python scripts/06_historical_ab.py`。使用训练集整理已有整体结论，并与此前冻结测试结果对账；测试集已经打开过，本模块不是新的独立验证。相关输出：
+
+- [历史A/B效果表](outputs/historical_ab_effects.csv)
+- [历史A/B报告](outputs/historical_ab_report.html)（下载后打开）
+- [真实实验SQL](sql/09_historical_ab.sql)
+- [实验定义与不可验证项](outputs/historical_ab_specification.json)
+
+**不做伪造的SRM检查**：缺少原实验预设分流比例和实验标识，不能用观察到的85:15反推设计比例，也不能按50:50检验。按exposure分组仅作描述性诊断，不作为因果效果。隐私抽样和实验汇集限制原始因果解释；显著不等于真实业务收益已得到证实。
+
+新增模型若要替换现有策略，仍需未来真正在线随机比较两种策略；本仓库不会为获得显著性而模拟结果或重新分配真实标签。
 
 ## 项目结构
 
@@ -65,7 +73,7 @@ scripts/
   03_train_baselines.py      训练两个逻辑回归模型
   04_evaluate.py             冻结策略、SQL比较、独立测试与收益情景
   05_report.py               平衡检查补导出及HTML报告生成
-  06_ab_experiment.py        独立可运行的A/B实验模拟
+  06_historical_ab.py        真实历史广告A/B回溯与冻结结果对账
 sql/                        质量检查、指标、JOIN、窗口排序、A/B汇总
 outputs/                    汇总CSV、图表、报告、协议和核验记录
 requirements.txt            Python依赖
@@ -83,8 +91,6 @@ python -m venv .venv
 .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 
-# 无需真实数据：先运行A/B模拟
-python scripts/06_ab_experiment.py
 ```
 
 复现完整公开数据分析：
@@ -97,20 +103,20 @@ python scripts/06_ab_experiment.py
 python scripts/03_train_baselines.py
 python scripts/04_evaluate.py
 python scripts/05_report.py
-python scripts/06_ab_experiment.py
+python scripts/06_historical_ab.py
 ```
 
-模拟脚本和评估脚本会刷新各自同名结果及派生数据库；原始数据不修改。完整分析需要原数据及足够内存/磁盘，仓库内汇总结果可直接阅读。环境与模型哈希见 [运行记录](outputs/run_manifest.json)。若更换模型，当前测试集不再算完全未见数据，应另留评估数据。
+回溯分析脚本和评估脚本会刷新各自同名结果及派生数据库；原始数据不修改。完整分析需要原数据及足够内存/磁盘，仓库内汇总结果可直接阅读。环境与模型哈希见 [运行记录](outputs/run_manifest.json)。若更换模型，当前测试集不再算完全未见数据，应另留评估数据。
 
 ## 结果入口
 
 - [独立测试结果](outputs/test_strategy_results.csv)
 - [策略配对差异](outputs/test_paired_comparisons.csv)
 - [收益情景](outputs/profit_scenarios.csv)
-- [A/B模拟结果](outputs/ab_simulation_result.csv)
+- [真实历史A/B结果](outputs/historical_ab_effects.csv)
 - [完整HTML报告](outputs/project_report.html)：下载后用浏览器打开，GitHub文件页不直接渲染HTML。
 - [SQL排序与关联](sql/07_strategy_ranking.sql)
-- [A/B实验SQL](sql/09_ab_experiment.sql)
+- [真实历史A/B SQL](sql/09_historical_ab.sql)
 
 `effect/low/high` 的单位是每名候选记录的增量转化概率，乘10000得到每万候选记录的转化差；`coverage`是计划比例，`actual_coverage`是取整后的实际比例。随机期望行的事件数是全体基线估计使用的事件数，不能视为已抽选子集事件数。
 

@@ -1,0 +1,13 @@
+{
+  "source": "Criteo uplift v2.1 actual processed records",
+  "analysis_type": "retrospective historical randomized-advertising benchmark",
+  "A": "treatment=0: prevented from targeting",
+  "B": "treatment=1: eligible for targeting, regardless of actual exposure",
+  "primary": "conversion",
+  "secondary": "visit",
+  "principle": "retain original assignment; ITT-style comparison in released sample",
+  "not_new_experiment": true,
+  "prior_test_access": true,
+  "srm": "not calculated: original planned allocation and experiment IDs unavailable",
+  "limitations": "nonuniform privacy subsampling; pooled experiments; cannot recover original causal effect or original randomization audit"
+}

@@ -15,3 +15,8 @@ venv/
 Thumbs.db
 # Legacy instructions superseded by README.md
 README.txt
+# Superseded simulation retained locally, excluded from published project.
+scripts/06_ab_experiment.py
+scripts/update_ab_readme.py
+outputs/ab_simulation_*
+sql/09_ab_experiment.sql
