@@ -1,0 +1,22 @@
+{
+  "data_type": "SYNTHETIC / 模拟数据",
+  "seed": 20261202,
+  "arms": {
+    "A": "existing policy (conceptual)",
+    "B": "candidate policy (conceptual)"
+  },
+  "allocation": [
+    0.5,
+    0.5
+  ],
+  "assumed_rates": [
+    0.003,
+    0.0033
+  ],
+  "alpha": 0.05,
+  "power": 0.8,
+  "n_per_arm_target": 547690,
+  "primary": "ITT conversion rate difference B-A",
+  "analysis": "fixed horizon; two-sided; no optional stopping",
+  "note": "Rates are invented assumptions, NOT fitted policy outcomes. This does not prove uplift beats propensity."
+}

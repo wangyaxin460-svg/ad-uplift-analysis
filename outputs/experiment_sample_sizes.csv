@@ -1,0 +1,4 @@
+baseline_assumption,relative_mde,n_per_arm,total_two_arms
+0.003,0.1,547690,1095380
+0.003,0.2,143421,286842
+0.003,0.3,66629,133258

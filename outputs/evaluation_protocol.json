@@ -1,0 +1,14 @@
+{
+  "coverage": [
+    0.1,
+    0.2,
+    0.3,
+    0.5,
+    1.0
+  ],
+  "primary": "uplift minus propensity at 20% coverage",
+  "selection": "fixed before validation/test evaluation; no model retuning",
+  "ci": "pointwise normal 95%; feature-group clustered paired influence functions",
+  "random": "expected random allocation, not one realized draw",
+  "interpretation": "processed public-data benchmark; no actual ROI claim"
+}

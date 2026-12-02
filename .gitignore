@@ -1,0 +1,17 @@
+# Raw/user-level data and derived databases stay local.
+data/
+models/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+.env.*
+*.pem
+*.key
+*.log
+.DS_Store
+Thumbs.db
+# Legacy instructions superseded by README.md
+README.txt
