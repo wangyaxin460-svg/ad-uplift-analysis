@@ -1,0 +1,41 @@
+{
+  "status": "EXPLORATORY: original test already accessed",
+  "new_online_experiment": false,
+  "rings": [
+    [
+      0,
+      0.1
+    ],
+    [
+      0.1,
+      0.2
+    ],
+    [
+      0.2,
+      0.3
+    ],
+    [
+      0.3,
+      0.5
+    ],
+    [
+      0.5,
+      1
+    ]
+  ],
+  "uncertainty": "feature-group clustered; Bonferroni familywise 95% within each split for ten ring estimates; four disagreement estimates in separate family",
+  "economic_assumptions": {
+    "contribution_per_conversion": [
+      20,
+      50,
+      100
+    ],
+    "cost_per_selected_record": [
+      0.01,
+      0.05,
+      0.1,
+      0.2
+    ]
+  },
+  "interpretation": "historical benchmark, pooled privacy-transformed experiments; no actual ecommerce order value or causal profit"
+}
